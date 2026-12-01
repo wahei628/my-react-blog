@@ -1,10 +1,44 @@
 import { Link, useParams } from "react-router";
-import { posts } from "../data/posts";
-
+import { useEffect, useState } from "react";
+import type { Post } from "../data/posts";
 const ArticlePage = () => {
   const { id } = useParams();
+  const [article, setArticle] = useState<Post | null>(null);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
-  const article = posts.find((post) => post.id === Number(id));
+  useEffect(() => {
+    const controller = new AbortController();
+    const fetcher = async () => {
+      try {
+        const res = await fetch(
+          `https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts/${id}`,
+          {
+            signal: controller.signal,
+          },
+        );
+        if (!res.ok) throw new Error("記事を取得できませんでした");
+        const data: { post: Post } = await res.json();
+        setArticle(data.post);
+      } catch (e) {
+        if (controller.signal.aborted) return;
+        setError(e instanceof Error ? e.message : "通信に失敗しました");
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    };
+    fetcher();
+    return () => controller.abort();
+  }, [id]);
+
+  if (isLoading) {
+    return <p>読み込み中です...</p>;
+  }
+
+  if (error) {
+    return <div className="max-w-200 mx-auto">{error}</div>;
+  }
+
   if (!article) {
     return (
       <div className="max-w-200 mx-auto flex flex-col gap-4">
