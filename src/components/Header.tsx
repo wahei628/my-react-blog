@@ -1,16 +1,19 @@
+import { Link } from "react-router";
+
 const Header = () => {
   return (
     <>
       <div className="bg-[#333] p-4 justify-between flex font-bold">
-        <a href="/" className="text-white">
+        <Link className="text-white" to="/">
           Blog
-        </a>
-        <a href="contact" className="text-white">
+        </Link>
+
+        <Link className="text-white" to="/contact">
           お問い合わせ
-        </a>
+        </Link>
       </div>
     </>
   );
-}
+};
 
 export default Header;
