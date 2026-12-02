@@ -1,9 +1,9 @@
-import { Link, useParams } from "react-router";
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
 import type { Post } from "../data/posts";
 const ArticlePage = () => {
   const { id } = useParams();
-  const [article, setArticle] = useState<Post | null>(null);
+  const [post, setPost] = useState<Post | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
@@ -19,7 +19,7 @@ const ArticlePage = () => {
         );
         if (!res.ok) throw new Error("記事を取得できませんでした");
         const data: { post: Post } = await res.json();
-        setArticle(data.post);
+        setPost(data.post);
       } catch (e) {
         if (controller.signal.aborted) return;
         setError(e instanceof Error ? e.message : "通信に失敗しました");
@@ -39,7 +39,7 @@ const ArticlePage = () => {
     return <div className="max-w-200 mx-auto">{error}</div>;
   }
 
-  if (!article) {
+  if (!post) {
     return (
       <div className="max-w-200 mx-auto flex flex-col gap-4">
         <p className="font-bold">記事が見つかりませんでした</p>
@@ -54,21 +54,17 @@ const ArticlePage = () => {
   } else {
     return (
       <div className="max-w-200 mx-auto flex flex-col gap-4">
-        <img
-          src={article.thumbnailUrl}
-          alt={article.title}
-          className="w-full"
-        />
+        <img src={post.thumbnailUrl} alt={post.title} className="w-full" />
         <div className="flex gap-4 items-center">
           <div>
-            {new Date(article.createdAt).toLocaleString("ja-JP", {
+            {new Date(post.createdAt).toLocaleString("ja-JP", {
               year: "numeric",
               month: "long",
               day: "numeric",
             })}
           </div>
           <ul className="flex gap-1">
-            {article.categories.map((category) => {
+            {post.categories.map((category) => {
               return (
                 <li
                   className="py-1 px-2 rounded-full bg-gray-200 text-gray-700 text-xs"
@@ -80,10 +76,10 @@ const ArticlePage = () => {
             })}
           </ul>
         </div>
-        <h1 className="font-extrabold text-3xl">{article.title}</h1>
+        <h1 className="font-extrabold text-3xl">{post.title}</h1>
         <div
           className="leading-[1.8]"
-          dangerouslySetInnerHTML={{ __html: article.content }}
+          dangerouslySetInnerHTML={{ __html: post.content }}
         ></div>
         <Link
           className="text-blue-600 font-bold hover:underline self-start"

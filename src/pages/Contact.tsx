@@ -55,9 +55,7 @@ const Contact = () => {
       );
       if (!res.ok) throw new Error("エラー");
       alert("送信しました");
-      setName("");
-      setMail("");
-      setMessage("");
+      handleClear();
     } catch {
       alert("送信に失敗しました");
     } finally {
